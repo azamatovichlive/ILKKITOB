@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Ilk Kitob — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Merriweather:wght@700;900&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#1C1F3A;--bg2:#252849;--bg3:#2E3260;--surface:#323668;--surface2:#3B3F72;--accent:#6C8EFF;--accent2:#A78BFA;--gold:#F5C542;--text:#E8EAFF;--muted:#8B90C4;--border:#3E437A;--red:#FF5C7A;--green:#4ADE80;--orange:#FB923C;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 30% 40%,rgba(108,142,255,.12),transparent 60%),radial-gradient(ellipse at 70% 70%,rgba(167,139,250,.1),transparent 60%),var(--bg)}
+.login-card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:2.5rem 2rem;width:100%;max-width:380px;box-shadow:0 32px 80px rgba(0,0,0,.5)}
+.login-logo{text-align:center;margin-bottom:2rem}
+.login-icon{background:linear-gradient(135deg,var(--accent),var(--accent2));width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:1.5rem;margin:0 auto .75rem;box-shadow:0 8px 24px rgba(108,142,255,.4)}
+.login-title{font-family:'Merriweather',serif;font-size:1.25rem;font-weight:700}
+.login-sub{font-size:.82rem;color:var(--muted);margin-top:.25rem}
+.form-group{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}
+.form-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.form-input{padding:.65rem .9rem;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;font-family:'Nunito',sans-serif;font-size:.88rem;color:var(--text);outline:none;width:100%;transition:border-color .2s}
+.form-input::placeholder{color:var(--muted)}
+.form-input:focus{border-color:var(--accent)}
+.btn-login{width:100%;padding:.7rem;border-radius:8px;border:none;font-family:'Nunito',sans-serif;font-size:.92rem;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;margin-top:.25rem;box-shadow:0 4px 14px rgba(108,142,255,.3);transition:all .2s}
+.btn-login:hover{transform:translateY(-1px)}
+.error-msg{color:var(--red);font-size:.82rem;text-align:center;margin-top:.5rem;display:none}
+
+/* APP */
+#app{display:none}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-logo{padding:1.25rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.6rem}
+.sidebar-logo-icon{background:linear-gradient(135deg,var(--accent),var(--accent2));width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:.95rem;flex-shrink:0}
+.sidebar-logo-text{font-family:'Merriweather',serif;font-size:.95rem;font-weight:700}
+.sidebar-logo-text span{color:var(--accent)}
+.sidebar-nav{padding:.75rem .75rem;flex:1}
+.nav-item{display:flex;align-items:center;gap:.65rem;padding:.6rem .75rem;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600;color:var(--muted);transition:all .18s;border:none;background:transparent;width:100%;text-align:left;font-family:'Nunito',sans-serif}
+.nav-item:hover{background:var(--surface);color:var(--text)}
+.nav-item.active{background:linear-gradient(135deg,rgba(108,142,255,.2),rgba(167,139,250,.2));color:var(--accent);border:1px solid rgba(108,142,255,.2)}
+.nav-icon{font-size:1.05rem;width:20px;text-align:center}
+.sidebar-bot{padding:.75rem;border-top:1px solid var(--border)}
+.btn-logout{width:100%;padding:.55rem;border-radius:7px;background:transparent;color:var(--muted);border:1px solid var(--border);font-family:'Nunito',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .18s}
+.btn-logout:hover{background:rgba(255,92,122,.1);color:var(--red);border-color:var(--red)}
+
+.content{flex:1;padding:1.75rem;overflow-x:hidden}
+.page{display:none}
+.page.active{display:block}
+.page-title{font-family:'Merriweather',serif;font-size:1.2rem;font-weight:700;margin-bottom:1.5rem;display:flex;align-items:center;gap:.6rem}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;margin-bottom:2rem}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+.stat-val{font-family:'Merriweather',serif;font-size:1.8rem;font-weight:700;color:var(--accent);display:block;margin-bottom:.2rem}
+.stat-label{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+
+/* TABLE */
+.table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.table-head{padding:.9rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.table-head-title{font-weight:700;font-size:.92rem}
+.search-sm{padding:.45rem .8rem;background:var(--surface);border:1px solid var(--border);border-radius:7px;font-family:'Nunito',sans-serif;font-size:.8rem;color:var(--text);outline:none;width:200px}
+.search-sm::placeholder{color:var(--muted)}
+.search-sm:focus{border-color:var(--accent)}
+table{width:100%;border-collapse:collapse}
+th{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:.75rem 1rem;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:.8rem 1rem;font-size:.82rem;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.badge{display:inline-flex;align-items:center;gap:.25rem;padding:.2rem .65rem;border-radius:20px;font-size:.7rem;font-weight:700}
+.badge-pending{background:rgba(251,146,60,.15);color:var(--orange)}
+.badge-processing{background:rgba(108,142,255,.15);color:var(--accent)}
+.badge-shipped{background:rgba(167,139,250,.15);color:var(--accent2)}
+.badge-completed{background:rgba(74,222,128,.15);color:var(--green)}
+.badge-cancelled{background:rgba(255,92,122,.15);color:var(--red)}
+.status-sel{padding:.3rem .6rem;background:var(--surface);border:1px solid var(--border);border-radius:6px;font-family:'Nunito',sans-serif;font-size:.75rem;color:var(--text);cursor:pointer;outline:none}
+.status-sel:focus{border-color:var(--accent)}
+.empty-row td{text-align:center;padding:2.5rem;color:var(--muted)}
+
+/* BOOKS ADMIN */
+.btn-add-new{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;padding:.5rem 1.1rem;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 12px rgba(108,142,255,.3)}
+.btn-add-new:hover{transform:translateY(-1px)}
+.btn-del{background:rgba(255,92,122,.1);color:var(--red);border:1px solid rgba(255,92,122,.2);padding:.3rem .65rem;border-radius:6px;font-family:'Nunito',sans-serif;font-size:.75rem;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-del:hover{background:rgba(255,92,122,.2)}
+.btn-edit{background:var(--surface);color:var(--muted);border:1px solid var(--border);padding:.3rem .65rem;border-radius:6px;font-family:'Nunito',sans-serif;font-size:.75rem;font-weight:700;cursor:pointer;transition:all .15s;margin-right:.35rem}
+.btn-edit:hover{color:var(--text)}
+.book-color-dot{width:14px;height:14px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:.4rem}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,.5);transform:scale(.96);transition:all .25s}
+.overlay.open .modal{transform:none}
+.modal-head{padding:1.25rem 1.5rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'Merriweather',serif;font-weight:700;font-size:1rem}
+.btn-x{background:var(--surface);border:none;color:var(--muted);width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:.9rem;display:grid;place-items:center}
+.btn-x:hover{color:var(--text)}
+.modal-body{padding:1.25rem 1.5rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.full{grid-column:1/-1}
+.btn-save{width:100%;padding:.7rem;border-radius:8px;border:none;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;margin-top:.75rem;transition:all .2s}
+.btn-save:hover{transform:translateY(-1px)}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;background:var(--bg3);color:var(--text);padding:.75rem 1.1rem;border-radius:10px;font-size:.82rem;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,.4);border-left:4px solid var(--accent);opacity:0;transform:translateY(10px);transition:all .25s;max-width:280px}
+.toast.show{opacity:1;transform:none}
+.toast.ok{border-left-color:var(--green)}
+.toast.err{border-left-color:var(--red)}
+
+@media(max-width:768px){
+  .sidebar{display:none}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-icon">🔐</div>
+      <div class="login-title">Admin Panel</div>
+      <div class="login-sub">Ilk Kitob boshqaruv tizimi</div>
+    </div>
+    <div class="form-group"><label class="form-label">Parol</label><input class="form-input" type="password" id="adminPass" placeholder="Parolni kiriting" onkeydown="if(event.key==='Enter')doAdminLogin()"/></div>
+    <button class="btn-login" onclick="doAdminLogin()">Kirish →</button>
+    <div class="error-msg" id="loginErr">❌ Noto'g'ri parol</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">📚</div>
+        <span class="sidebar-logo-text">Ilk <span>Kitob</span></span>
+      </div>
+      <div class="sidebar-nav">
+        <button class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">📊</span> Dashboard</button>
+        <button class="nav-item" onclick="showPage('orders')"><span class="nav-icon">📦</span> Buyurtmalar</button>
+        <button class="nav-item" onclick="showPage('books')"><span class="nav-icon">📚</span> Kitoblar</button>
+        <button class="nav-item" style="margin-top:.5rem" onclick="window.open('/', '_blank')"><span class="nav-icon">🌐</span> Saytga o'tish</button>
+      </div>
+      <div class="sidebar-bot">
+        <button class="btn-logout" onclick="logout()">↩ Chiqish</button>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="dashboardPage">
+        <div class="page-title">📊 Dashboard</div>
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card"><span class="stat-val" id="s_total">—</span><span class="stat-label">Jami buyurtma</span></div>
+          <div class="stat-card"><span class="stat-val" id="s_pending" style="color:var(--orange)">—</span><span class="stat-label">Kutilmoqda</span></div>
+          <div class="stat-card"><span class="stat-val" id="s_completed" style="color:var(--green)">—</span><span class="stat-label">Bajarilgan</span></div>
+          <div class="stat-card"><span class="stat-val" id="s_revenue" style="color:var(--gold)">—</span><span class="stat-label">Daromad (so'm)</span></div>
+          <div class="stat-card"><span class="stat-val" id="s_users">—</span><span class="stat-label">Foydalanuvchi</span></div>
+          <div class="stat-card"><span class="stat-val" id="s_books">—</span><span class="stat-label">Kitob turi</span></div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-head"><span class="table-head-title">🕐 So'nggi buyurtmalar</span></div>
+          <table><thead><tr><th>№</th><th>Mijoz</th><th>Tel</th><th>Viloyat</th><th>Summa</th><th>Holat</th><th>Sana</th></tr></thead>
+          <tbody id="recentOrders"><tr class="empty-row"><td colspan="7">Yuklanmoqda...</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      <div class="page" id="ordersPage">
+        <div class="page-title">📦 Barcha buyurtmalar</div>
+        <div class="table-wrap">
+          <div class="table-head">
+            <span class="table-head-title" id="orderCount">Buyurtmalar</span>
+            <input class="search-sm" placeholder="🔍 Qidirish..." oninput="filterOrders(this.value)"/>
+          </div>
+          <table><thead><tr><th>№</th><th>Mijoz</th><th>Tel</th><th>Manzil</th><th>Kitoblar</th><th>Summa</th><th>Holat</th><th>Sana</th></tr></thead>
+          <tbody id="ordersTable"><tr class="empty-row"><td colspan="8">Yuklanmoqda...</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <!-- BOOKS -->
+      <div class="page" id="booksPage">
+        <div class="page-title">📚 Kitoblar
+          <button class="btn-add-new" onclick="openBookForm()">+ Yangi kitob</button>
+        </div>
+        <div class="table-wrap">
+          <div class="table-head">
+            <span class="table-head-title" id="booksCount">Kitoblar</span>
+            <input class="search-sm" placeholder="🔍 Qidirish..." oninput="filterBooksAdmin(this.value)"/>
+          </div>
+          <table><thead><tr><th>Rang</th><th>Nomi</th><th>Muallif</th><th>Narx</th><th>Kategoriya</th><th>Stok</th><th>Reyting</th><th>Amal</th></tr></thead>
+          <tbody id="booksTable"><tr class="empty-row"><td colspan="8">Yuklanmoqda...</td></tr></tbody></table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- BOOK FORM MODAL -->
+<div class="overlay" id="bookFormModal" onclick="if(event.target.id==='bookFormModal')closeBookForm()">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title" id="bookFormTitle">Yangi kitob</span>
+      <button class="btn-x" onclick="closeBookForm()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="bf_id"/>
+      <div class="form-grid">
+        <div class="form-group full"><label class="form-label">Kitob nomi *</label><input class="form-input" id="bf_title" placeholder="Kitob nomi"/></div>
+        <div class="form-group"><label class="form-label">Muallif *</label><input class="form-input" id="bf_author" placeholder="Muallif ismi"/></div>
+        <div class="form-group"><label class="form-label">Narx (so'm) *</label><input class="form-input" type="number" id="bf_price" placeholder="50000"/></div>
+        <div class="form-group"><label class="form-label">Kategoriya *</label>
+          <select class="form-input" id="bf_cat">
+            <option>Badiiy</option><option>O'z-o'zini rivojlantirish</option><option>Biznes</option>
+            <option>Texnologiya</option><option>Psixologiya</option><option>Tarix</option><option>Bolalar</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Stok</label><input class="form-input" type="number" id="bf_stock" placeholder="10" value="10"/></div>
+        <div class="form-group"><label class="form-label">Rang (hex)</label><input class="form-input" type="color" id="bf_color" value="#6C8EFF"/></div>
+        <div class="form-group full"><label class="form-label">Tavsif</label><textarea class="form-input" id="bf_desc" placeholder="Kitob haqida qisqacha..." style="min-height:70px"></textarea></div>
+      </div>
+      <button class="btn-save" onclick="saveBook()">💾 Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let adminToken='', allOrders=[], allAdminBooks=[];
+
+// ── Login ───────────────────────────────
+async function doAdminLogin(){
+  const pass=document.getElementById('adminPass').value;
+  if(!pass)return;
+  try{
+    const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pass})});
+    const d=await r.json();
+    if(d.success){
+      adminToken=d.token;
+      document.getElementById('loginPage').style.display='none';
+      document.getElementById('app').style.display='block';
+      loadAll();
+    } else {
+      document.getElementById('loginErr').style.display='block';
+    }
+  }catch(e){document.getElementById('loginErr').style.display='block';}
+}
+
+function logout(){
+  adminToken='';
+  document.getElementById('loginPage').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('adminPass').value='';
+  document.getElementById('loginErr').style.display='none';
+}
+
+function authH(){return{Authorization:'Bearer '+adminToken,'Content-Type':'application/json'};}
+
+// ── Navigation ──────────────────────────
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById(p+'Page').classList.add('active');
+  event.currentTarget.classList.add('active');
+  if(p==='dashboard')loadStats();
+  if(p==='orders')loadOrders();
+  if(p==='books')loadAdminBooks();
+}
+
+async function loadAll(){loadStats();loadOrders();loadAdminBooks();}
+
+// ── Stats ───────────────────────────────
+async function loadStats(){
+  try{
+    const r=await fetch('/api/admin/stats',{headers:authH()});
+    const d=await r.json();
+    const s=d.stats;
+    document.getElementById('s_total').textContent=s.total;
+    document.getElementById('s_pending').textContent=s.pending;
+    document.getElementById('s_completed').textContent=s.completed;
+    document.getElementById('s_revenue').textContent=s.revenue.toLocaleString();
+    document.getElementById('s_users').textContent=s.users;
+    document.getElementById('s_books').textContent=s.books;
+    // Recent orders
+    const r2=await fetch('/api/admin/orders',{headers:authH()});
+    const d2=await r2.json();
+    const recent=d2.orders.slice(0,5);
+    document.getElementById('recentOrders').innerHTML=recent.length?recent.map(o=>`
+      <tr>
+        <td><code style="font-size:.72rem;color:var(--accent)">${o.id}</code></td>
+        <td>${o.customerName}</td><td>${o.phone}</td><td>${o.region}</td>
+        <td>${o.totalPrice.toLocaleString()} so'm</td>
+        <td><span class="badge badge-${o.status}">${statusTxt(o.status)}</span></td>
+        <td style="color:var(--muted);font-size:.75rem">${new Date(o.createdAt).toLocaleDateString('uz-UZ')}</td>
+      </tr>`).join(''):'<tr class="empty-row"><td colspan="7">Buyurtma yo\'q</td></tr>';
+  }catch(e){toast('Xato','err');}
+}
+
+// ── Orders ───────────────────────────────
+async function loadOrders(){
+  try{
+    const r=await fetch('/api/admin/orders',{headers:authH()});
+    const d=await r.json();
+    allOrders=d.orders||[];
+    renderOrders(allOrders);
+    document.getElementById('orderCount').textContent=`Buyurtmalar (${allOrders.length})`;
+  }catch(e){toast('Xato','err');}
+}
+
+function renderOrders(orders){
+  const tb=document.getElementById('ordersTable');
+  if(!orders.length){tb.innerHTML='<tr class="empty-row"><td colspan="8">Buyurtma yo\'q</td></tr>';return;}
+  tb.innerHTML=orders.map(o=>`
+    <tr>
+      <td><code style="font-size:.72rem;color:var(--accent)">${o.id}</code></td>
+      <td>${o.customerName}</td>
+      <td>${o.phone}</td>
+      <td style="font-size:.75rem;color:var(--muted)">${o.region}${o.city?', '+o.city:''}<br>${o.address}</td>
+      <td style="font-size:.75rem;max-width:160px">${o.items.map(i=>i.title+'×'+i.quantity).join(', ')}</td>
+      <td style="font-weight:700;color:var(--accent)">${o.totalPrice.toLocaleString()}</td>
+      <td>
+        <select class="status-sel" onchange="updateStatus('${o.id}',this.value)">
+          ${['pending','processing','shipped','completed','cancelled'].map(s=>`<option value="${s}"${o.status===s?' selected':''}>${statusTxt(s)}</option>`).join('')}
+        </select>
+      </td>
+      <td style="color:var(--muted);font-size:.75rem;white-space:nowrap">${new Date(o.createdAt).toLocaleDateString('uz-UZ')}</td>
+    </tr>`).join('');
+}
+
+function filterOrders(q){
+  const qq=q.toLowerCase();
+  renderOrders(allOrders.filter(o=>o.customerName.toLowerCase().includes(qq)||o.phone.includes(qq)||o.id.toLowerCase().includes(qq)));
+}
+
+async function updateStatus(id,status){
+  try{
+    const r=await fetch('/api/admin/orders/'+id,{method:'PATCH',headers:authH(),body:JSON.stringify({status})});
+    const d=await r.json();
+    if(d.success){toast('Holat yangilandi ✓','ok');loadStats();}
+    else toast('Xato','err');
+  }catch(e){toast('Xato','err');}
+}
+
+// ── Books Admin ─────────────────────────
+async function loadAdminBooks(){
+  try{
+    const r=await fetch('/api/admin/books',{headers:authH()});
+    const d=await r.json();
+    allAdminBooks=d.books||[];
+    renderAdminBooks(allAdminBooks);
+    document.getElementById('booksCount').textContent=`Kitoblar (${allAdminBooks.length})`;
+  }catch(e){toast('Xato','err');}
+}
+
+function renderAdminBooks(books){
+  const tb=document.getElementById('booksTable');
+  if(!books.length){tb.innerHTML='<tr class="empty-row"><td colspan="8">Kitob yo\'q</td></tr>';return;}
+  tb.innerHTML=books.map(b=>`
+    <tr>
+      <td><span class="book-color-dot" style="background:${b.color||'#666'}"></span></td>
+      <td style="font-weight:600;max-width:140px">${b.title}</td>
+      <td style="color:var(--muted)">${b.author}</td>
+      <td style="font-weight:700;color:var(--accent)">${parseInt(b.price).toLocaleString()}</td>
+      <td><span style="font-size:.72rem;background:rgba(108,142,255,.12);color:var(--accent);padding:.15rem .5rem;border-radius:4px">${b.category}</span></td>
+      <td>${b.stock}</td>
+      <td style="color:var(--gold)">★ ${b.rating||0}</td>
+      <td>
+        <button class="btn-edit" onclick="editBook('${b.id}')">✏️</button>
+        <button class="btn-del" onclick="deleteBook('${b.id}')">🗑</button>
+      </td>
+    </tr>`).join('');
+}
+
+function filterBooksAdmin(q){
+  const qq=q.toLowerCase();
+  renderAdminBooks(allAdminBooks.filter(b=>b.title.toLowerCase().includes(qq)||b.author.toLowerCase().includes(qq)));
+}
+
+let editingBookId=null;
+function openBookForm(book=null){
+  editingBookId=null;
+  document.getElementById('bookFormTitle').textContent='Yangi kitob';
+  document.getElementById('bf_id').value='';
+  document.getElementById('bf_title').value='';
+  document.getElementById('bf_author').value='';
+  document.getElementById('bf_price').value='';
+  document.getElementById('bf_stock').value='10';
+  document.getElementById('bf_desc').value='';
+  document.getElementById('bf_color').value='#6C8EFF';
+  document.getElementById('bookFormModal').classList.add('open');
+}
+
+function editBook(id){
+  const b=allAdminBooks.find(x=>x.id===id); if(!b)return;
+  editingBookId=id;
+  document.getElementById('bookFormTitle').textContent='Kitobni tahrirlash';
+  document.getElementById('bf_title').value=b.title;
+  document.getElementById('bf_author').value=b.author;
+  document.getElementById('bf_price').value=b.price;
+  document.getElementById('bf_stock').value=b.stock;
+  document.getElementById('bf_desc').value=b.description||'';
+  document.getElementById('bf_color').value=b.color||'#6C8EFF';
+  document.getElementById('bf_cat').value=b.category;
+  document.getElementById('bookFormModal').classList.add('open');
+}
+
+function closeBookForm(){document.getElementById('bookFormModal').classList.remove('open');}
+
+async function saveBook(){
+  const title=document.getElementById('bf_title').value.trim();
+  const author=document.getElementById('bf_author').value.trim();
+  const price=document.getElementById('bf_price').value;
+  if(!title||!author||!price){toast('Asosiy maydonlarni to\'ldiring','err');return;}
+  const body={title,author,price:parseInt(price),category:document.getElementById('bf_cat').value,stock:parseInt(document.getElementById('bf_stock').value)||10,description:document.getElementById('bf_desc').value,color:document.getElementById('bf_color').value};
+  try{
+    const url=editingBookId?'/api/admin/books/'+editingBookId:'/api/admin/books';
+    const method=editingBookId?'PUT':'POST';
+    const r=await fetch(url,{method,headers:authH(),body:JSON.stringify(body)});
+    const d=await r.json();
+    if(d.success){closeBookForm();loadAdminBooks();toast(editingBookId?'Yangilandi ✓':'Qo\'shildi ✓','ok');}
+    else toast('Xato','err');
+  }catch(e){toast('Xato','err');}
+}
+
+async function deleteBook(id){
+  if(!confirm('Kitobni o\'chirasizmi?'))return;
+  try{
+    const r=await fetch('/api/admin/books/'+id,{method:'DELETE',headers:authH()});
+    const d=await r.json();
+    if(d.success){loadAdminBooks();toast("O'chirildi ✓",'ok');}
+  }catch(e){toast('Xato','err');}
+}
+
+function statusTxt(s){return{pending:'⏳ Kutilmoqda',processing:'🔄 Tayyorlanmoqda',shipped:'🚚 Yo\'lda',completed:'✅ Yetkazildi',cancelled:'❌ Bekor'}[s]||s;}
+
+let _tt;
+function toast(msg,type=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast show '+(type||'');
+  clearTimeout(_tt); _tt=setTimeout(()=>el.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
